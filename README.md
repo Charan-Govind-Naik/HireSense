@@ -1,82 +1,90 @@
-# HireSense – AI Recruitment Platform
+# HireSense
 
-A runnable MERN full-stack recruitment platform with recruiter/candidate accounts, job management, applications, resume upload and AI-assisted resume screening.
+A job portal built with the MERN stack. Recruiters post jobs and review applicants. Candidates upload a resume and apply.
 
-## Stack
-- Frontend: React, Vite, JavaScript, React Router, Axios
-- Backend: Node.js, Express
-- Database: MongoDB + Mongoose
-- Authentication: JWT + bcrypt
-- AI: Google Gemini API (optional; core app works without it)
-- Resume extraction: `pdf-parse` and `mammoth`
+## Screenshots
 
-## Requirements
-- Node.js 18+
-- MongoDB local instance or MongoDB Atlas connection string
-- Optional Gemini API key
+*Sample data only.*
 
-## 1. Configure the backend
+**Candidate: browse jobs**
+
+![Job list](screenshots/jobs.png)
+
+**Recruiter: overview**
+
+![Recruiter dashboard](screenshots/recruiter.png)
+
+**Recruiter: resume review (keyword match)**
+
+![Application review](screenshots/review.png)
+
+## Features
+
+**Candidates**
+- Search open jobs and apply with an optional cover letter
+- Upload a PDF or DOCX resume (max 5 MB)
+- Track application status
+
+**Recruiters**
+- Post and close jobs
+- Read applicants’ resume text and cover letters
+- Update application status
+- Screen resumes against the job’s required skills
+- Generate interview questions
+
+## Resume screening
+
+Without an API key, HireSense does a **keyword match** between the job’s listed skills and the resume, and uses template interview questions. If you add a `GEMINI_API_KEY`, it uses Google Gemini instead.
+
+A score is only a starting point for review, not a hiring decision.
+
+## Tech stack
+
+| Part | Tools |
+|---|---|
+| Frontend | React, Vite, Axios, Lucide, CSS |
+| Backend | Node.js, Express |
+| Database | MongoDB, Mongoose |
+| Authentication | JWT, bcryptjs |
+| Resume reading | Multer, pdf-parse, Mammoth |
+| AI (optional) | Google Gemini API |
+
+## Run it locally
+
+You need Node.js 20.19 or newer, and MongoDB (local or Atlas).
+
+**Backend**
 
 ```bash
 cd backend
-cp .env.example .env
-```
-
-Edit `backend/.env`:
-- `MONGO_URI`: your MongoDB connection string
-- `JWT_SECRET`: use a long random secret
-- `GEMINI_API_KEY`: optional, for AI features
-
-Install and start:
-```bash
 npm install
+cp .env.example .env    # Windows: copy .env.example .env
 npm run dev
 ```
-Backend runs at `http://localhost:5000`.
 
-## 2. Configure the frontend
+Set `JWT_SECRET` in `backend/.env` to a long random value.
 
-Open a second terminal:
+**Frontend** (in a second terminal)
+
 ```bash
 cd frontend
-cp .env.example .env
 npm install
+cp .env.example .env    # Windows: copy .env.example .env
 npm run dev
 ```
-Frontend runs at `http://localhost:5173`.
 
-## 3. Try the application
-1. Register an account as a **Recruiter**.
-2. Create a job from the recruiter dashboard.
-3. Register another account as a **Candidate**.
-4. Upload a PDF or DOCX resume from the profile panel.
-5. Browse jobs and apply.
-6. As a recruiter, open an application to review the resume and run AI screening.
+Open http://localhost:5173.
 
-## AI configuration
-HireSense sends resume text and job requirements to Gemini only when `GEMINI_API_KEY` is configured. If no key is configured, the app provides a transparent rule-based matching fallback. Never upload confidential candidate data to an AI provider without appropriate consent.
+**Port 5000 already in use?** This is common on macOS because of AirPlay Receiver. Set `PORT=5001` in `backend/.env` and `VITE_API_URL=http://localhost:5001/api` in `frontend/.env`, then restart both.
 
 ## Project structure
+
 ```text
-backend/   server.js, src/{middleware,models,routes,utils}
-frontend/  src/{App.jsx,main.jsx,styles.css,services}
+backend/    server.js, src/{middleware,models,routes,utils}
+frontend/   src/{App.jsx,main.jsx,styles.css,services}
 ```
 
-## Main API routes
-- `POST /api/auth/register`
-- `POST /api/auth/login`
-- `GET /api/auth/me`
-- `GET/POST /api/jobs`
-- `GET/PUT/DELETE /api/jobs/:id`
-- `POST /api/applications`
-- `GET /api/applications/mine`
-- `GET /api/applications/recruiter`
-- `PATCH /api/applications/:id/status`
-- `POST /api/resumes/upload`
-- `POST /api/ai/analyze/:applicationId`
-- `POST /api/ai/interview-questions`
+## Known limitations
 
-## Notes
-- This is a complete starter MVP, not a production-audited hiring system.
-- Before production, add rate limiting, email verification, password reset, malware scanning, secure object storage, audit logs, stronger validation, privacy/retention controls, and human review of AI recommendations.
-- AI-generated scores are decision-support signals, not objective measures of candidate quality. Recruiters should review evidence and avoid using protected or sensitive attributes.
+- Closed jobs still appear under “Active” on the recruiter overview
+- The original resume file is not stored, only its text
